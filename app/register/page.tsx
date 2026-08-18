@@ -1,60 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { useRouter } from "next/navigation";
 
-export default function RegisterPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+export default function Header() {
+  const [user, setUser] = useState(null);
 
-  const handleRegister = async () => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+  useEffect(() => {
+    const loadUser = async () => {
+      const { data } = await supabase.auth.getUser();
+      // ★ 波線が消える安全な書き方
+      setUser(data?.user ?? null);
+    };
 
-    if (error) {
-      // ★ Supabase公式のエラーコードで判定する
-      if (error.code === "user_already_exists") {
-        alert("このメールアドレスはすでに登録されています");
-      } else {
-        alert("登録に失敗しました");
-      }
-      return;
-    }
+    loadUser();
+  }, []);
 
-    alert("登録が完了しました。ログインしてください。");
-    router.push("/login");
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
   };
 
   return (
-    <main className="mx-auto max-w-md px-6 py-20">
-      <h1 className="text-2xl font-bold mb-6">会員登録</h1>
+    <header className="w-full bg-emerald-700 text-white px-6 py-4 flex justify-between items-center shadow">
+      <h1 className="text-xl font-bold">青森バドコネクト</h1>
 
-      <input
-        type="email"
-        placeholder="メールアドレス"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className="w-full border p-3 rounded mb-4"
-      />
-
-      <input
-        type="password"
-        placeholder="パスワード"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        className="w-full border p-3 rounded mb-6"
-      />
-
-      <button
-        onClick={handleRegister}
-        className="w-full rounded bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700"
-      >
-        会員登録
-      </button>
-    </main>
+      {/* ★ ログインしている時だけ右上に表示 ★ */}
+      {user && (
+        <div className="flex items-center gap-4">
+          <span className="font-medium">ログイン中：{user.email}</span>
+          <button
+            onClick={handleLogout}
+            className="rounded border border-white px-3 py-1 hover:bg-white hover:text-emerald-700 transition"
+          >
+            ログアウト
+          </button>
+        </div>
+      )}
+    </header>
   );
 }
