@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 
 export default function Home() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
-    });
+    const loadUser = async () => {
+      const { data } = await supabase.auth.getUser();
+      setUser(data?.user ?? null);
+    };
+    loadUser();
   }, []);
 
   const handleLogout = async () => {
@@ -20,12 +23,9 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-
       <p className="text-sm text-gray-600 mb-2">青森県のバドミントン仲間を見つけよう</p>
 
-      <h1 className="text-3xl font-bold mb-4">
-        練習したい人と、すぐにつながる
-      </h1>
+      <h1 className="text-3xl font-bold mb-4">練習したい人と、すぐにつながる</h1>
 
       <p className="text-gray-700 leading-relaxed mb-8">
         地域・日付・レベルから練習募集を探したり、
@@ -74,7 +74,6 @@ export default function Home() {
           </>
         )}
       </div>
-
     </main>
   );
 }
