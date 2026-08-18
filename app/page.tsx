@@ -1,57 +1,80 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-slate-50">
-      <header className="bg-emerald-700 px-6 py-5 text-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <h1 className="text-xl font-bold">青森バドコネクト</h1>
+  const [user, setUser] = useState(null);
 
-          <nav className="flex gap-4 text-sm">
-            <Link href="/login" className="hover:underline">
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+    });
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  };
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-16">
+
+      <p className="text-sm text-gray-600 mb-2">青森県のバドミントン仲間を見つけよう</p>
+
+      <h1 className="text-3xl font-bold mb-4">
+        練習したい人と、すぐにつながる
+      </h1>
+
+      <p className="text-gray-700 leading-relaxed mb-8">
+        地域・日付・レベルから練習募集を探したり、
+        自分で新しく練習募集を作成することができます。
+      </p>
+
+      <button className="w-full bg-emerald-700 text-white py-3 rounded-lg font-semibold hover:bg-emerald-800 transition mb-12">
+        練習募集を探す
+      </button>
+
+      <h2 className="text-xl font-bold mb-4">新着の練習募集</h2>
+
+      <div className="rounded-lg border p-6 bg-white text-center text-gray-600 mb-12">
+        現在、表示できる募集はありません。
+      </div>
+
+      <div className="rounded-lg border p-6 bg-white text-center">
+        {user ? (
+          <>
+            <p className="mb-4 font-medium">ログイン中：{user.email}</p>
+
+            <button
+              onClick={handleLogout}
+              className="block w-full rounded bg-red-600 py-3 font-semibold text-white hover:bg-red-700"
+            >
+              ログアウト
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="mb-4 font-medium">ログインしていません</p>
+
+            <Link
+              href="/login"
+              className="block w-full rounded bg-emerald-700 py-3 mb-3 font-semibold text-white hover:bg-emerald-800"
+            >
               ログイン
             </Link>
-            <Link href="/signup" className="hover:underline">
+
+            <Link
+              href="/register"
+              className="block w-full rounded bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700"
+            >
               会員登録
             </Link>
-          </nav>
-        </div>
-      </header>
+          </>
+        )}
+      </div>
 
-      <section className="mx-auto max-w-5xl px-6 py-20 text-center">
-        <p className="mb-3 font-medium text-emerald-700">
-          青森県のバドミントン仲間を見つけよう
-        </p>
-
-        <h2 className="mb-6 text-4xl font-bold text-slate-900">
-          練習したい人と、すぐにつながる
-        </h2>
-
-        <p className="mx-auto mb-10 max-w-2xl text-slate-600">
-          地域、日時、競技レベルから練習を探したり、
-          自分で新しい練習会を募集したりできます。
-        </p>
-
-        <div className="flex flex-col justify-center gap-4 sm:flex-row">
-          <Link
-            href="/practices"
-            className="rounded-lg bg-emerald-700 px-7 py-3 font-semibold text-white hover:bg-emerald-800"
-          >
-            練習募集を探す
-          </Link>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-6 pb-16">
-        <div className="rounded-xl bg-white p-6 shadow-sm">
-          <h3 className="mb-4 text-xl font-bold text-slate-900">
-            新着の練習募集
-          </h3>
-          <p className="text-slate-500">
-            現在、表示できる募集はありません。
-          </p>
-        </div>
-      </section>
     </main>
   );
 }
